@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanskar Stationery – Stock Management</title>
+<style>
+:root{--navy:#17365d;--blue:#2563eb;--bg:#f3f6fb;--line:#dce3ee;--text:#172033;--muted:#65738a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Gujarati",sans-serif}
+header{background:linear-gradient(120deg,#17365d,#2563eb);color:#fff;padding:20px 16px}
+.wrap{max-width:1100px;margin:auto;padding:16px}h1{font-size:22px;margin:0}header p{margin:5px 0 0;opacity:.9}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:10px 14px;white-space:nowrap;cursor:pointer}.tab.active{background:var(--navy);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #13294b0a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat{background:#f6f8fc;border-radius:12px;padding:14px}.stat b{font-size:25px;display:block;margin-top:5px}
+label{display:block;font-size:13px;color:var(--muted);margin:9px 0 4px}input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;cursor:pointer;margin:6px 5px 0 0}button.secondary{background:#e8eef8;color:#18345b}button.danger{background:#b42318}button:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f5f7fb;color:#4b5870}
+.scroll{overflow:auto}.muted{color:var(--muted);font-size:13px}.hidden{display:none}.pill{background:#e8f1ff;color:#174ea6;padding:3px 8px;border-radius:20px;font-size:12px}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}.folder-card{background:#f7faff;border:1px solid #d7e3f4;border-radius:14px;padding:16px 12px;text-align:center;color:var(--text);cursor:pointer;min-height:118px}.folder-card .folder-icon{font-size:30px;display:block;margin-bottom:7px}.folder-card strong{display:block;overflow-wrap:anywhere}.folder-card small{color:var(--muted)}.backbtn{background:#e8eef8;color:#17365d}.company-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.company-head h3{margin:0;flex:1}.mobile-hint{font-size:13px;color:var(--muted);margin-top:8px}\n.actions{display:flex;flex-wrap:wrap;gap:5px}.actions button{margin:0;padding:6px 9px;font-size:12px}
+#notice{color:#176b3a;margin-top:8px;min-height:20px}.empty{padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:600px){header{padding:16px 12px}.wrap{padding:10px}h1{font-size:19px}.panel{padding:13px;margin:9px 0;border-radius:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px;font-size:13px}.stat b{font-size:22px}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.folder-card{padding:13px 8px;min-height:105px}.tab{padding:9px 11px;font-size:13px}button{padding:10px 12px}.row{grid-template-columns:1fr;gap:5px}input,select{min-height:44px}}\n@media print{header,nav,.no-print,button{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}table{font-size:11px}th,td{padding:6px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>સંસ્કાર સ્ટેશનરી – સ્ટોક મેનેજમેન્ટ</h1><p>કંપની • વસ્તુ • મોડલ • સ્ટોક આવક/જાવક</p></div></header>
+<div class="wrap">
+<nav class="no-print">
+<button class="tab" data-tab="home">ડેશબોર્ડ</button>
+<button class="tab active" data-tab="companies">કંપની ફોલ્ડર</button>
+<button class="tab" data-tab="items">વસ્તુ અને મોડલ</button>
+<button class="tab" data-tab="movement">સ્ટોક આવક / જાવક</button>
+<button class="tab" data-tab="report">સ્ટોક રિપોર્ટ</button>
+</nav>
+<section id="home" class="view hidden">
+<div class="grid">
+<div class="stat">કુલ કંપનીઓ<b id="sCompanies">0</b></div>
+<div class="stat">કુલ મોડલ<b id="sModels">0</b></div>
+<div class="stat">કુલ સ્ટોક જથ્થો<b id="sQty">0</b><span class="muted">બધા માપના જથ્થાનો સરવાળો</span></div>
+<div class="stat">ઓછો / ખાલી સ્ટોક<b id="sLow">0</b></div>
+</div>
+<div class="panel"><h3>તાજેતરની સ્ટોક હિલચાલ</h3><div id="recent"></div></div>
+</section>
+<section id="companies" class="view">
+<div class="panel"><h3>કંપની ફોલ્ડર બનાવો</h3><div class="row"><div><label>કંપનીનું નામ</label><input id="companyName" placeholder="ઉદાહરણ: Classmate"></div><div><button onclick="addCompany()">કંપની ઉમેરો</button></div></div><div id="companyList"></div><p class="mobile-hint">પહેલા કંપનીનું ફોલ્ડર બનાવો. પછી કંપનીના ફોલ્ડર પર દબાવીને અંદર જાઓ.</p></div>
+<div class="panel" id="companyDetail" hidden>
+<div class="company-head"><button class="backbtn no-print" onclick="closeCompany()">← કંપનીઓમાં પાછા</button><h3 id="companyDetailName">કંપની</h3></div>
+<h4>આ કંપનીમાં નવી વસ્તુ / મોડલ ઉમેરો</h4>
+<div class="row">
+<div><label>વસ્તુનું નામ</label><input id="folderItemName" placeholder="ઉદાહરણ: Notebook"></div>
+<div><label>વસ્તુનું મોડલ</label><input id="folderItemModel" placeholder="ઉદાહરણ: 172 / Long book"></div>
+<div><label>માપ</label><select id="folderItemUnit"><option>નંગ</option><option>બોક્સ</option><option>પેકેટ</option><option>ડઝન</option><option>રીમ</option><option>કિલો</option><option>ગ્રામ</option><option>લિટર</option><option>મીટર</option><option>રોલ</option><option>અન્ય</option></select></div>
+</div>
+<button onclick="addItemInsideFolder()">વસ્તુ આ ફોલ્ડરમાં ઉમેરો</button>
+<div id="companyDetailItems"></div>
+<div class="actions no-print" style="margin-top:12px"><button onclick="shareCompanyPDF()">આ કંપનીની PDF શેર કરો</button></div>
+</div>
+</section>
+<section id="items" class="view hidden">
+<div class="panel"><h3>વસ્તુ અને મોડલ ઉમેરો</h3>
+<div class="row"><div><label>કંપનીનું નામ પસંદ કરો</label><select id="itemCompany"><option value="">પહેલા કંપની ફોલ્ડર બનાવો</option></select></div><div><label>વસ્તુનું નામ</label><input id="itemName" placeholder="ઉદાહરણ: Notebook"></div><div><label>મોડલ / સાઇઝ</label><input id="itemModel" placeholder="ઉદાહરણ: 172 / Long book"></div><div><label>માપનો એકમ</label><select id="itemUnit"><option>નંગ</option><option>બોક્સ</option><option>પેકેટ</option><option>ડઝન</option><option>રીમ</option><option>કિલો</option><option>ગ્રામ</option><option>લિટર</option><option>મીટર</option><option>રોલ</option><option>અન્ય</option></select></div></div>
+<button onclick="addItem()">વસ્તુ / મોડલ સેવ કરો</button><div id="itemList"></div></div>
+</section>
+<section id="movement" class="view hidden">
+<div class="panel"><h3>સ્ટોક આવક / જાવક નોંધો</h3>
+<div class="row"><div><label>પ્રકાર</label><select id="moveType"><option value="in">સ્ટોક આવક (+)</option><option value="out">સ્ટોક જાવક (−)</option></select></div><div><label>વસ્તુ / મોડલ</label><select id="moveItem"></select></div><div><label>જથ્થો</label><input id="moveQty" type="number" min="0.001" step="any" placeholder="જથ્થો"></div><div><label>નોંધ (વૈકલ્પિક)</label><input id="moveNote" placeholder="જેમ કે ખરીદી / વેચાણ"></div></div>
+<button onclick="addMovement()">નોંધ સેવ કરો</button><div id="notice"></div></div>
+<div class="panel"><h3>સ્ટોક હિલચાલનો ઇતિહાસ</h3><div class="scroll" id="movementList"></div></div>
+</section>
+<section id="report" class="view hidden">
+<div class="panel"><h3>હાલનો સ્ટોક</h3><div class="row no-print"><div><label>કંપની પ્રમાણે</label><select id="filterCompany" onchange="renderReport()"></select></div><div><label>શોધો</label><input id="searchStock" placeholder="વસ્તુ અથવા મોડલ શોધો" oninput="renderReport()"></div></div>
+<div class="actions no-print"><button onclick="window.print()">PDF / પ્રિન્ટ</button><button class="secondary" onclick="shareReport()">PDF શેર કરો</button><button class="secondary" onclick="exportBackup()">ડેટા બેકઅપ ડાઉનલોડ</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">બેકઅપ પાછો લાવો</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restoreBackup(event)"></div>
+<div class="scroll" id="stockTable"></div></div>
+</section>
+<p class="muted">નોંધ: આ પ્રારંભિક આવૃત્તિમાં ડેટા આ ડિવાઇસના બ્રાઉઝરમાં સેવ થાય છે. બીજા મોબાઇલ/કમ્પ્યુટર સાથે આપમેળે સિંક કરવા માટે અલગ ક્લાઉડ ડેટાબેઝ જોડવો પડશે.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+const KEY='sanskar_stock_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"companies":[],"items":[],"moves":[]}');
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));renderAll()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stamp=()=>new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium'});
+function stock(id){return db.moves.filter(m=>m.itemId===id).reduce((a,m)=>a+(m.type==='in'?m.qty:-m.qty),0)}
+function addCompany(){let n=$('companyName').value.trim();if(!n)return alert('કંપનીનું નામ લખો');if(db.companies.some(c=>c.name.toLowerCase()===n.toLowerCase()))return alert('આ કંપની પહેલેથી છે');db.companies.push({id:uid(),name:n});$('companyName').value='';save()}
+function addItem(){let companyId=$('itemCompany').value,name=$('itemName').value.trim(),model=$('itemModel').value.trim(),unit=$('itemUnit').value;if(!companyId)return alert('પહેલા કંપની બનાવો');if(!name||!model)return alert('વસ્તુ અને મોડલ બંને લખો');db.items.push({id:uid(),companyId,name,model,unit});$('itemName').value='';$('itemModel').value='';save()}
+function addMovement(){let itemId=$('moveItem').value,qty=Number($('moveQty').value),type=$('moveType').value;if(!itemId)return alert('વસ્તુ પસંદ કરો');if(!(qty>0))return alert('યોગ્ય જથ્થો લખો');if(type==='out'&&qty>stock(itemId))return alert('હાલના સ્ટોક કરતાં વધુ જાવક કરી શકાતી નથી');db.moves.unshift({id:uid(),itemId,qty,type,note:$('moveNote').value.trim(),at:new Date().toISOString(),shownAt:stamp()});$('moveQty').value='';$('moveNote').value='';$('notice').textContent='સ્ટોક નોંધ સેવ થઈ ગઈ.';save()}
+function delCompany(id){if(db.items.some(i=>i.companyId===id))return alert('આ કંપનીમાં વસ્તુઓ છે. પહેલા તે વસ્તુઓ દૂર કરો.');if(confirm('કંપની કાઢી નાખવી છે?')){db.companies=db.companies.filter(c=>c.id!==id);save()}}
+function delItem(id){let item=db.items.find(i=>i.id===id);if(!item)return;let historyCount=db.moves.filter(m=>m.itemId===id).length;let message=historyCount?`'${item.name} - ${item.model}' કાઢી નાખશો? તેની સાથે આ વસ્તુની ${historyCount} સ્ટોક આવક/જાવક નોંધો પણ કાયમી કાઢી નાખવામાં આવશે.`:`'${item.name} - ${item.model}' કાઢી નાખવું છે?`;if(confirm(message)){db.items=db.items.filter(i=>i.id!==id);db.moves=db.moves.filter(m=>m.itemId!==id);save();if(typeof renderCompanyDetail==='function')renderCompanyDetail();alert('વસ્તુ કાઢી નાખવામાં આવી છે.')}}
+let selectedCompanyId='';
+function openCompany(id){selectedCompanyId=id;renderCompanyDetail();$('companyDetail').hidden=false;$('companyDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeCompany(){selectedCompanyId='';$('companyDetail').hidden=true}
+function addItemInsideFolder(){let name=$('folderItemName').value.trim(),model=$('folderItemModel').value.trim(),unit=$('folderItemUnit').value;if(!selectedCompanyId)return alert('પહેલા કંપની ફોલ્ડર પસંદ કરો');if(!name||!model)return alert('વસ્તુનું નામ અને મોડલ લખો');db.items.push({id:uid(),companyId:selectedCompanyId,name,model,unit});$('folderItemName').value='';$('folderItemModel').value='';save();$('companyDetail').hidden=false;renderCompanyDetail()}
+function renderCompanyDetail(){let panel=$('companyDetail');if(!panel)return;let c=db.companies.find(x=>x.id===selectedCompanyId);if(!c){panel.hidden=true;return}panel.hidden=false;$('companyDetailName').textContent='📁 '+c.name;let arr=db.items.filter(i=>i.companyId===c.id);$('companyDetailItems').innerHTML=arr.length?'<h4>આ ફોલ્ડરની વસ્તુઓ</h4><div class="scroll"><table><tr><th>વસ્તુ</th><th>મોડલ</th><th>હાલનો સ્ટોક</th><th>માપ</th></tr>'+arr.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.model)}</td><td><b>${stock(i.id)}</b></td><td>${esc(i.unit)}</td></tr>`).join('')+'</table></div>':'<div class="empty">આ ફોલ્ડર ખાલી છે. ઉપરથી આ કંપનીની પહેલી વસ્તુ ઉમેરો.</div>'}
+function renderCompanies(){$('companyList').innerHTML=db.companies.length?'<div class="folder-grid">'+db.companies.map(c=>`<button class="folder-card" onclick="openCompany('${c.id}')"><span class="folder-icon">📁</span><strong>${esc(c.name)}</strong><small>${db.items.filter(i=>i.companyId===c.id).length} વસ્તુ / મોડલ</small></button>`).join('')+'</div>':'<div class="empty">હજુ કંપની ઉમેરેલી નથી. ઉપરથી પહેલું કંપની ફોલ્ડર બનાવો.</div>';renderCompanyDetail()}
+function renderItems(){$('itemCompany').innerHTML='<option value="">કંપની પસંદ કરો</option>'+db.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('itemList').innerHTML=db.items.length?'<div class="scroll"><table><tr><th>કંપની</th><th>વસ્તુ</th><th>મોડલ</th><th>માપ</th><th>હાલનો સ્ટોક</th><th></th></tr>'+db.items.map(i=>{let c=db.companies.find(c=>c.id===i.companyId);return `<tr><td>${esc(c?.name||'')}</td><td>${esc(i.name)}</td><td>${esc(i.model)}</td><td>${esc(i.unit)}</td><td>${stock(i.id)} ${esc(i.unit)}</td><td><button class="danger" onclick="delItem('${i.id}')">કાઢો</button></td></tr>`}).join('')+'</table></div>':'<div class="empty">હજુ વસ્તુ / મોડલ ઉમેર્યું નથી.</div>'}
+function renderMoves(){$('moveItem').innerHTML='<option value="">પહેલા કંપનીમાં બનાવેલી વસ્તુ પસંદ કરો</option>'+db.items.map(i=>{let c=db.companies.find(c=>c.id===i.companyId);return `<option value="${i.id}">${esc(c?.name)} • ${esc(i.name)} • ${esc(i.model)}</option>`}).join('');$('movementList').innerHTML=db.moves.length?'<table><tr><th>તારીખ / સમય</th><th>કંપની / વસ્તુ / મોડલ</th><th>પ્રકાર</th><th>જથ્થો</th><th>નોંધ</th></tr>'+db.moves.map(m=>{let i=db.items.find(i=>i.id===m.itemId),c=db.companies.find(c=>c.id===i?.companyId);return `<tr><td>${esc(m.shownAt||new Date(m.at).toLocaleString())}</td><td>${esc(c?.name)} / ${esc(i?.name)} / ${esc(i?.model)}</td><td>${m.type==='in'?'આવક':'જાવક'}</td><td>${m.type==='in'?'+':'−'}${m.qty} ${esc(i?.unit)}</td><td>${esc(m.note)}</td></tr>`}).join('')+'</table>':'<div class="empty">હજુ કોઈ હિલચાલ નથી.</div>'}
+function renderReport(){let f=$('filterCompany').value||'',q=($('searchStock').value||'').toLowerCase();let arr=db.items.filter(i=>(!f||i.companyId===f)&&(`${i.name} ${i.model}`.toLowerCase().includes(q)));$('stockTable').innerHTML=arr.length?'<table><tr><th>કંપની</th><th>વસ્તુ</th><th>મોડલ</th><th>હાલનો સ્ટોક</th><th>માપ</th></tr>'+arr.map(i=>{let c=db.companies.find(c=>c.id===i.companyId);return `<tr><td>${esc(c?.name)}</td><td>${esc(i.name)}</td><td>${esc(i.model)}</td><td><b>${stock(i.id)}</b></td><td>${esc(i.unit)}</td></tr>`}).join('')+'</table>':'<div class="empty">મેળ ખાતો સ્ટોક મળ્યો નથી.</div>'}
+function renderHome(){$('sCompanies').textContent=db.companies.length;$('sModels').textContent=db.items.length;$('sQty').textContent=db.items.reduce((a,i)=>a+stock(i.id),0);$('sLow').textContent=db.items.filter(i=>stock(i.id)<=0).length;$('recent').innerHTML=db.moves.slice(0,6).map(m=>{let i=db.items.find(i=>i.id===m.itemId);return `<p>${m.type==='in'?'🟢 આવક':'🔴 જાવક'} – ${esc(i?.name)} ${esc(i?.model)}: ${m.qty} ${esc(i?.unit)} <span class="muted">${esc(m.shownAt)}</span></p>`}).join('')||'<div class="empty">હજુ કોઈ નોંધ નથી.</div>'}
+function renderAll(){renderCompanies();renderItems();renderMoves();$('filterCompany').innerHTML='<option value="">બધી કંપનીઓ / કંપની પસંદ કરો</option>'+db.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');renderReport();renderHome()}
+function pdfMarkup(companyId=''){let c=db.companies.find(x=>x.id===companyId);let arr=db.items.filter(i=>!companyId||i.companyId===companyId);return `<div style="font-family:Arial,sans-serif;color:#172033;padding:18px;background:#fff"><h2 style="text-align:center">સંસ્કાર સ્ટેશનરી – સ્ટોક રિપોર્ટ</h2><p style="text-align:center">${c?'કંપની: '+esc(c.name):'તમામ કંપનીઓ'}<br>તારીખ / સમય: ${esc(stamp())}</p><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="border:1px solid #bbb;padding:7px">કંપની</th><th style="border:1px solid #bbb;padding:7px">વસ્તુ</th><th style="border:1px solid #bbb;padding:7px">મોડલ</th><th style="border:1px solid #bbb;padding:7px">સ્ટોક</th><th style="border:1px solid #bbb;padding:7px">માપ</th></tr></thead><tbody>${arr.map(i=>{let co=db.companies.find(x=>x.id===i.companyId);return `<tr><td style="border:1px solid #bbb;padding:7px">${esc(co?.name)}</td><td style="border:1px solid #bbb;padding:7px">${esc(i.name)}</td><td style="border:1px solid #bbb;padding:7px">${esc(i.model)}</td><td style="border:1px solid #bbb;padding:7px">${stock(i.id)}</td><td style="border:1px solid #bbb;padding:7px">${esc(i.unit)}</td></tr>`}).join('')}</tbody></table></div>`}
+async function makePDF(companyId=''){if(!window.html2pdf){alert('PDF બનાવવા ઇન્ટરનેટ ચાલુ રાખો. હવે પ્રિન્ટ વિકલ્પ ખોલીશું.');window.print();return null}let box=document.createElement('div');box.innerHTML=pdfMarkup(companyId);let opt={margin:8,filename:(companyId?(db.companies.find(c=>c.id===companyId)?.name||'company'):'all-stock')+'-stock.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};return await window.html2pdf().set(opt).from(box).outputPdf('blob')}
+async function shareReport(){try{let blob=await makePDF($('filterCompany').value||'');if(!blob)return;let file=new File([blob],'sanskar-stock-report.pdf',{type:'application/pdf'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:'Sanskar Stock PDF',files:[file]})}else{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sanskar-stock-report.pdf';a.click();alert('PDF ડાઉનલોડ થયો. હવે WhatsAppમાં આ PDF જોડીને મોકલો.')}}catch(e){console.error(e);alert('PDF શેર ન થઈ શક્યો. PDF / પ્રિન્ટથી સેવ કરવાનો પ્રયાસ કરો.')}}
+async function shareCompanyPDF(){try{let blob=await makePDF(selectedCompanyId);if(!blob)return;let name=(db.companies.find(c=>c.id===selectedCompanyId)?.name||'company')+'-stock.pdf';let file=new File([blob],name,{type:'application/pdf'});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({title:'Company Stock PDF',files:[file]});else{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();alert('કંપનીની PDF ડાઉનલોડ થઈ. હવે WhatsAppમાં શેર કરો.')}}catch(e){console.error(e);alert('PDF શેર ન થઈ. ફરી પ્રયાસ કરો.')}}
+function exportBackup(){let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sanskar-stock-backup.json';a.click()}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.companies)||!Array.isArray(d.items)||!Array.isArray(d.moves))throw 0;if(confirm('હાલનો ડેટા બદલીને બેકઅપ લાવવો છે?')){db=d;save()}}catch{alert('આ બેકઅપ ફાઇલ યોગ્ય નથી')}};r.readAsText(f)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==b.dataset.tab));renderAll()});
+renderAll();
+</script></body></html>
